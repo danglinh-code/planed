@@ -1,0 +1,18 @@
+{
+  "name": "My Little Planner",
+  "short_name": "Little Planner",
+  "description": "Sổ kế hoạch học tập và cuộc sống cá nhân nhẹ nhàng cho sinh viên",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f7faff",
+  "theme_color": "#5b9bd5",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

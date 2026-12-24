@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>My Little Planner — Sổ Kế Hoạch Học Tập & Cuộc Sống</title>
+  <meta name="description" content="Trợ lý nhẹ nhàng giúp sinh viên sắp xếp thời khóa biểu, học tập, sở thích và cuộc sống cân bằng trên cả laptop và điện thoại." />
+  <meta name="theme-color" content="#f7faff" id="meta-theme-color" />
+
+  <!-- PWA & Mobile Home Screen Support (iOS & Android) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Little Planner" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='32' fill='%2399CCF6'/%3E%3Crect x='24' y='28' width='80' height='76' rx='16' fill='%23F7FAFF'/%3E%3Crect x='24' y='28' width='80' height='22' rx='12' fill='%235B9BD5'/%3E%3Ccircle cx='44' cy='28' r='6' fill='%232F73B5'/%3E%3Ccircle cx='84' cy='28' r='6' fill='%232F73B5'/%3E%3Cpath d='M42 68l10 10 22-22' stroke='%232A8770' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='42' fill='%2399CCF6'/%3E%3Crect x='34' y='40' width='112' height='106' rx='22' fill='%23F7FAFF'/%3E%3Crect x='34' y='40' width='112' height='30' rx='16' fill='%235B9BD5'/%3E%3Ccircle cx='62' cy='40' r='8' fill='%232F73B5'/%3E%3Ccircle cx='118' cy='40' r='8' fill='%232F73B5'/%3E%3Cpath d='M60 96l15 15 32-32' stroke='%232A8770' stroke-width='11' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+
+  <!-- Soft Vietnamese-friendly Fonts (gracefully falls back offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- ==================== LEFT SIDEBAR (DESKTOP & MOBILE DRAWER) ==================== -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+    <aside class="sidebar" id="sidebar" aria-label="Điều hướng chính">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">✿</div>
+          <div class="brand-text">
+            <h1>My Little Planner</h1>
+            <span>Nhẹ nhàng mỗi ngày</span>
+          </div>
+        </div>
+        <button class="icon-btn mobile-only" id="btn-close-sidebar" aria-label="Đóng menu">✕</button>
+      </div>
+
+      <div class="sidebar-quick-actions">
+        <button class="btn btn-primary btn-block" id="btn-sidebar-quick-add">
+          <span class="btn-icon">＋</span> Thêm nhanh công việc
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <div class="nav-group-label">Lập kế hoạch</div>
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-label">Tổng quan</span>
+        </button>
+        <button class="nav-item" data-view="calendar">
+          <span class="nav-icon">📅</span>
+          <span class="nav-label">Lịch trình</span>
+        </button>
+        <button class="nav-item" data-view="timetable">
+          <span class="nav-icon">🎓</span>
+          <span class="nav-label">Thời khóa biểu</span>
+        </button>
+        <button class="nav-item" data-view="tasks">
+          <span class="nav-icon">📝</span>
+          <span class="nav-label">Công việc</span>
+          <span class="nav-badge" id="badge-pending-tasks">0</span>
+        </button>
+        <button class="nav-item" data-view="smart-planner">
+          <span class="nav-icon">✨</span>
+          <span class="nav-label">Gợi ý sắp xếp lịch</span>
+        </button>
+
+        <div class="nav-group-label">Phát triển & Cân bằng</div>
+        <button class="nav-item" data-view="goals">
+          <span class="nav-icon">🎯</span>
+          <span class="nav-label">Mục tiêu</span>
+        </button>
+        <button class="nav-item" data-view="focus">
+          <span class="nav-icon">⏳</span>
+          <span class="nav-label">Chế độ tập trung</span>
+        </button>
+        <button class="nav-item" data-view="habits">
+          <span class="nav-icon">🌱</span>
+          <span class="nav-label">Thói quen</span>
+        </button>
+        <button class="nav-item" data-view="review">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">Tổng kết</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-util-btn" id="btn-open-data-modal">
+          <span>☁️</span> Đồng bộ & Dữ liệu
+        </button>
+        <button class="sidebar-util-btn" id="btn-open-guide">
+          <span>📖</span> Hướng dẫn & Cài ĐT
+        </button>
+        <div class="sidebar-bottom-row">
+          <button class="theme-toggle-btn" id="btn-toggle-theme" title="Đổi chế độ sáng / tối">
+            <span id="theme-icon">🌙</span>
+            <span id="theme-label">Chế độ tối</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <div class="main-wrapper">
+      <!-- Top Mobile / Tablet Header -->
+      <header class="mobile-topbar">
+        <button class="icon-btn" id="btn-open-sidebar" aria-label="Mở menu">☰</button>
+        <div class="mobile-brand">
+          <span class="brand-mini-dot">✿</span>
+          <span id="mobile-page-title">Tổng quan</span>
+        </div>
+        <div class="mobile-topbar-actions">
+          <button class="icon-btn" id="btn-mobile-sync" title="Đồng bộ Laptop & Điện thoại">☁️</button>
+          <button class="icon-btn" id="btn-mobile-theme" title="Đổi sáng/tối">🌙</button>
+        </div>
+      </header>
+
+      <main class="main-content" id="main-content">
+        <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+        <section class="view active" id="view-dashboard" aria-label="Tổng quan">
+          <div class="view-header dashboard-hero">
+            <div>
+              <p class="hero-date" id="dash-date-text">Đang tải ngày...</p>
+              <h2 class="hero-greeting" id="dash-greeting">Chào bạn một ngày nhẹ nhàng ✨</h2>
+              <p class="hero-subtext" id="dash-subtext">Mỗi bước nhỏ hôm nay đều giúp bạn tiến gần hơn tới mục tiêu.</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-soft" id="btn-dash-free-time">🍃 Thêm giờ rảnh</button>
+              <button class="btn btn-primary" id="btn-dash-add-task">＋ Thêm hoạt động</button>
+            </div>
+          </div>
+
+          <!-- Dynamic Gentle Banners (Overload Warning & Missed Tasks) -->
+          <div id="dash-alerts-container" class="alerts-stack"></div>
+
+          <!-- Energy Level Selector -->
+          <div class="card energy-card">
+            <div class="energy-header">
+              <div>
+                <h3>Năng lượng hôm nay của bạn thế nào?</h3>
+                <p class="muted-text" id="dash-energy-tip">Chọn mức năng lượng để mình gợi ý nhịp độ học tập phù hợp nhé.</p>
+              </div>
+              <div class="energy-pills" id="dash-energy-pills" role="group" aria-label="Mức năng lượng hôm nay">
+                <button class="energy-pill" data-energy="high">☀️ Cao</button>
+                <button class="energy-pill" data-energy="normal">🌤️ Bình thường</button>
+                <button class="energy-pill" data-energy="low">🌙 Thấp</button>
+              </div>
+            </div>
+            <div class="energy-suggestions" id="dash-energy-suggestions"></div>
+          </div>
+
+          <!-- Key Metrics Row -->
+          <div class="stats-grid">
+            <div class="stat-card stat-pink">
+              <div class="stat-icon">✅</div>
+              <div class="stat-info">
+                <span class="stat-label">Công việc hôm nay</span>
+                <strong class="stat-value" id="stat-tasks-done">0 / 0</strong>
+                <span class="stat-hint" id="stat-tasks-hint">Đã hoàn thành</span>
+              </div>
+            </div>
+            <div class="stat-card stat-lavender">
+              <div class="stat-icon">📚</div>
+              <div class="stat-info">
+                <span class="stat-label">Thời gian học hôm nay</span>
+                <strong class="stat-value" id="stat-study-time">0 phút</strong>
+                <span class="stat-hint">Từ việc đã xong & Pomodoro</span>
+              </div>
+            </div>
+            <div class="stat-card stat-mint">
+              <div class="stat-icon">🍃</div>
+              <div class="stat-info">
+                <span class="stat-label">Thời gian trống hôm nay</span>
+                <strong class="stat-value" id="stat-free-time">0 giờ</strong>
+                <span class="stat-hint" id="stat-free-hint">Khoảng thở thoải mái</span>
+              </div>
+            </div>
+            <div class="stat-card stat-blue">
+              <div class="stat-icon">🎯</div>
+              <div class="stat-info">
+                <span class="stat-label">Tiến độ mục tiêu tuần</span>
+                <strong class="stat-value" id="stat-weekly-goals">0%</strong>
+                <span class="stat-hint" id="stat-goals-hint">Mục tiêu đang theo dõi</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dashboard 2-Column Content -->
+          <div class="dashboard-grid">
+            <!-- Left Primary Column -->
+            <div class="dashboard-main-col">
+              <!-- Top 3 Priorities -->
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>🌸 3 việc quan trọng nhất hôm nay</h3>
+                    <p class="card-subtitle">Tập trung hoàn thành tốt 3 việc này là ngày hôm nay đã rất tuyệt rồi</p>
+                  </div>
+                  <button class="btn-link" data-jump-view="tasks">Xem tất cả →</button>
+                </div>
+                <div id="dash-top-priorities" class="priority-list"></div>
+              </div>
+
+              <!-- "Hôm nay mình sẽ làm gì?" Timeline -->
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>🗓️ Hôm nay mình sẽ làm gì?</h3>
+                    <p class="card-subtitle">Sắp xếp theo thứ tự thời gian, rõ ràng cả khoảng trống để thở</p>
+                  </div>
+                  <button class="btn-link" data-jump-view="calendar">Mở lịch ngày →</button>
+                </div>
+                <div id="dash-today-timeline" class="dash-timeline"></div>
+              </div>
+            </div>
+
+            <!-- Right Overview Column -->
+            <div class="dashboard-side-col">
+              <!-- Upcoming Activities -->
+              <div class="card">
+                <div class="card-header">
+                  <h3>⏰ Sắp diễn ra</h3>
+                </div>
+                <div id="dash-upcoming" class="upcoming-list"></div>
+              </div>
+
+              <!-- Quick Add Inline Box -->
+              <div class="card quick-inline-card">
+                <h3>✏️ Ghi nhanh một việc</h3>
+                <form id="dash-quick-form" class="inline-quick-form">
+                  <input type="text" id="dash-quick-title" placeholder="Ví dụ: Ôn 20 từ vựng tiếng Anh..." required />
+                  <div class="inline-quick-row">
+                    <select id="dash-quick-category" aria-label="Nhóm hoạt động"></select>
+                    <button type="submit" class="btn btn-primary btn-sm">Thêm</button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Weekly Goals Snapshot -->
+              <div class="card">
+                <div class="card-header">
+                  <h3>🎯 Tiến độ mục tiêu tuần</h3>
+                  <button class="btn-link" data-jump-view="goals">Chi tiết →</button>
+                </div>
+                <div id="dash-goals-snapshot" class="mini-goals-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: CALENDAR ==================== -->
+        <section class="view" id="view-calendar" aria-label="Lịch trình">
+          <div class="view-header">
+            <div>
+              <h2>📅 Lịch trình</h2>
+              <p class="muted-text">Nhìn rõ giờ học cố định, kế hoạch cá nhân và những khoảng trống để nghỉ ngơi</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-soft" id="btn-cal-smart-shortcut">✨ Gợi ý sắp xếp</button>
+              <button class="btn btn-soft" id="btn-cal-free-time">🍃 Giờ tự do</button>
+              <button class="btn btn-primary" id="btn-cal-add-event">＋ Thêm hoạt động</button>
+            </div>
+          </div>
+
+          <div class="card calendar-toolbar-card">
+            <div class="calendar-nav-controls">
+              <button class="icon-btn" id="btn-cal-prev" aria-label="Trước">‹</button>
+              <button class="btn btn-soft btn-sm" id="btn-cal-today">Hôm nay</button>
+              <button class="icon-btn" id="btn-cal-next" aria-label="Sau">›</button>
+              <h3 class="calendar-period-title" id="cal-period-title">Tháng 12, 2026</h3>
+            </div>
+            <div class="segmented-control" id="cal-view-switcher" role="tablist">
+              <button class="seg-btn active" data-cal-mode="day" role="tab">Ngày</button>
+              <button class="seg-btn" data-cal-mode="week" role="tab">Tuần</button>
+              <button class="seg-btn" data-cal-mode="month" role="tab">Tháng</button>
+            </div>
+          </div>
+
+          <div id="cal-status-bar" class="cal-status-bar"></div>
+          <div id="calendar-body" class="calendar-body"></div>
+        </section>
+
+        <!-- ==================== VIEW 3: TIMETABLE ==================== -->
+        <section class="view" id="view-timetable" aria-label="Thời khóa biểu">
+          <div class="view-header">
+            <div>
+              <h2>🎓 Thời khóa biểu cố định</h2>
+              <p class="muted-text">Lịch học trên trường tự động hiện lên Calendar và luôn được giữ nguyên khi gợi ý sắp xếp lịch</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-primary" id="btn-add-class">＋ Thêm môn học</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Lịch học trong tuần (Thứ 2 – Chủ nhật)</h3>
+              <span class="pill pill-blue" id="timetable-count-badge">0 buổi/tuần</span>
+            </div>
+            <div id="timetable-grid" class="timetable-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Danh sách chi tiết các môn học</h3>
+            </div>
+            <div id="timetable-list" class="timetable-detail-list"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: TASKS ==================== -->
+        <section class="view" id="view-tasks" aria-label="Quản lý công việc">
+          <div class="view-header">
+            <div>
+              <h2>📝 Quản lý công việc</h2>
+              <p class="muted-text">Phân nhóm rõ ràng giữa học tập, sở thích và nghỉ ngơi — thêm dần dần, không cần nhập hết ngay</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-soft" id="btn-manage-categories">🎨 Quản lý nhóm</button>
+              <button class="btn btn-soft" id="btn-open-missed-modal">🕰️ Việc đã bỏ lỡ <span class="mini-count" id="badge-missed-count">0</span></button>
+              <button class="btn btn-primary" id="btn-add-task-full">＋ Tạo công việc mới</button>
+            </div>
+          </div>
+
+          <!-- Category Chips Quick Bar -->
+          <div class="category-chips-bar" id="tasks-category-chips"></div>
+
+          <!-- Filters Bar -->
+          <div class="card filters-card">
+            <div class="filters-grid">
+              <div class="filter-field filter-search">
+                <label for="filter-search">Tìm kiếm</label>
+                <input type="search" id="filter-search" placeholder="Tìm theo tên hoặc mô tả..." />
+              </div>
+              <div class="filter-field">
+                <label for="filter-category">Nhóm hoạt động</label>
+                <select id="filter-category"></select>
+              </div>
+              <div class="filter-field">
+                <label for="filter-priority">Mức ưu tiên</label>
+                <select id="filter-priority">
+                  <option value="all">Tất cả mức độ</option>
+                  <option value="high">Cao</option>
+                  <option value="medium">Trung bình</option>
+                  <option value="low">Thấp</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="filter-status">Trạng thái</label>
+                <select id="filter-status">
+                  <option value="all">Tất cả trạng thái</option>
+                  <option value="todo">Chưa làm</option>
+                  <option value="in_progress">Đang làm</option>
+                  <option value="done">Hoàn thành</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="filter-date">Ngày thực hiện</label>
+                <select id="filter-date">
+                  <option value="all">Mọi ngày</option>
+                  <option value="today">Hôm nay</option>
+                  <option value="week">Trong 7 ngày tới</option>
+                  <option value="unscheduled">Chưa lên lịch</option>
+                  <option value="custom">Chọn ngày cụ thể...</option>
+                </select>
+              </div>
+              <div class="filter-field" id="filter-custom-date-wrap" style="display:none;">
+                <label for="filter-custom-date">Ngày cụ thể</label>
+                <input type="date" id="filter-custom-date" />
+              </div>
+              <div class="filter-field">
+                <label for="filter-deadline">Hạn hoàn thành</label>
+                <select id="filter-deadline">
+                  <option value="all">Mọi hạn</option>
+                  <option value="soon">Sắp hết hạn (3 ngày)</option>
+                  <option value="week">Hạn trong tuần</option>
+                  <option value="overdue">Đã qua hạn</option>
+                  <option value="has">Có đặt hạn</option>
+                </select>
+              </div>
+            </div>
+            <div class="filters-footer">
+              <span class="muted-text" id="tasks-result-count">Hiển thị 0 công việc</span>
+              <button class="btn-link" id="btn-reset-filters">Đặt lại bộ lọc</button>
+            </div>
+          </div>
+
+          <div id="tasks-list-container" class="tasks-list"></div>
+        </section>
+
+        <!-- ==================== VIEW 5: SMART PLANNER ==================== -->
+        <section class="view" id="view-smart-planner" aria-label="Gợi ý sắp xếp lịch">
+          <div class="view-header">
+            <div>
+              <h2>✨ Gợi ý sắp xếp lịch thông minh</h2>
+              <p class="muted-text">Tự động phân bổ các việc chưa có giờ vào khoảng trống — luôn giữ nguyên lịch học, giờ nghỉ và không xếp quá tải</p>
+            </div>
+          </div>
+
+          <div class="smart-planner-layout">
+            <div class="card smart-config-card">
+              <h3>⚙️ Thiết lập ưu tiên nhẹ nhàng</h3>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="sp-start-date">Bắt đầu sắp xếp từ ngày</label>
+                  <input type="date" id="sp-start-date" />
+                </div>
+                <div class="form-group">
+                  <label for="sp-days-span">Khoảng thời gian đề xuất</label>
+                  <select id="sp-days-span">
+                    <option value="1">Chỉ trong ngày này</option>
+                    <option value="3" selected>3 ngày tới (Khuyên dùng)</option>
+                    <option value="5">5 ngày tới</option>
+                    <option value="7">Cả tuần (7 ngày)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="sp-buffer">Khoảng nghỉ giữa các hoạt động (Time Buffer)</label>
+                  <select id="sp-buffer">
+                    <option value="10">10 phút</option>
+                    <option value="15" selected>15 phút (Thoải mái)</option>
+                    <option value="20">20 phút</option>
+                    <option value="30">30 phút (Thong thả)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="sp-max-daily">Giới hạn giờ xếp thêm mỗi ngày</label>
+                  <select id="sp-max-daily">
+                    <option value="auto" selected>Tự điều chỉnh theo mức Năng lượng ngày</option>
+                    <option value="180">Nhẹ nhàng (tối đa 3 giờ)</option>
+                    <option value="240">Cân bằng (tối đa 4 giờ)</option>
+                    <option value="330">Tập trung (tối đa 5.5 giờ)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="smart-checks">
+                <label class="checkbox-row">
+                  <input type="checkbox" id="sp-protect-meals" checked />
+                  <span>Tránh giờ ăn trưa (11:30–13:00) và khung giờ bận buổi tối (18:00–20:00)</span>
+                </label>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="sp-prefer-evening" checked />
+                  <span>🌙 Ưu tiên tận dụng khung giờ rảnh sau 21:00 (21:00–23:30) trước khi xếp vào ban ngày</span>
+                </label>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="sp-keep-breathing" checked />
+                  <span>Không xếp kín lịch (luôn giữ lại ít nhất 30% thời gian rảnh mỗi ngày)</span>
+                </label>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="sp-include-nodate-only" checked />
+                  <span>Chỉ sắp xếp các việc chưa có giờ cố định (giữ nguyên toàn bộ lịch đã đặt)</span>
+                </label>
+              </div>
+
+              <div class="smart-principles-box">
+                <strong>Nguyên tắc bảo vệ lịch của bạn:</strong>
+                <ul>
+                  <li>🔒 Lịch học cố định trên trường & Thời gian tự do không bao giờ bị ghi đè.</li>
+                  <li>⚖️ Ưu tiên hạn nộp gần & việc quan trọng, xen kẽ các nhóm để tránh học dồn một môn.</li>
+                  <li>🌷 Không tự thay đổi lịch — bạn luôn xem trước và bấm xác nhận mới áp dụng.</li>
+                </ul>
+              </div>
+
+              <div class="smart-action-row">
+                <button class="btn btn-primary btn-lg" id="btn-generate-smart-plan">✨ Tạo gợi ý lịch ngay</button>
+              </div>
+
+              <div class="unscheduled-preview-section">
+                <div class="card-header compact">
+                  <h4>Công việc đang chờ xếp lịch (<span id="sp-waiting-count">0</span>)</h4>
+                  <button class="btn-link" id="btn-sp-add-task">＋ Thêm việc mới</button>
+                </div>
+                <div id="sp-waiting-list" class="mini-task-chips"></div>
+              </div>
+            </div>
+
+            <div class="card smart-result-card" id="sp-result-card">
+              <div class="empty-state-soft" id="sp-empty-state">
+                <div class="empty-emoji">🪄</div>
+                <h3>Sẵn sàng giúp bạn gỡ rối lịch trình</h3>
+                <p>Nhấn <strong>"Tạo gợi ý lịch ngay"</strong> để xem lịch đề xuất theo khoảng trống hiện có. Bạn có thể chọn giữ hoặc bỏ từng gợi ý trước khi lưu.</p>
+              </div>
+              <div id="sp-proposal-content" style="display:none;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 6: GOALS ==================== -->
+        <section class="view" id="view-goals" aria-label="Mục tiêu">
+          <div class="view-header">
+            <div>
+              <h2>🎯 Mục tiêu học tập & cuộc sống</h2>
+              <p class="muted-text">Chia nhỏ theo ngày, tuần và tháng — bạn có thể linh hoạt điều chỉnh khi lịch học bận hơn</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-primary" id="btn-add-goal">＋ Thêm mục tiêu</button>
+            </div>
+          </div>
+
+          <div class="segmented-control goals-filter-tabs" id="goals-period-tabs">
+            <button class="seg-btn active" data-goal-period="all">Tất cả</button>
+            <button class="seg-btn" data-goal-period="daily">Hàng ngày</button>
+            <button class="seg-btn" data-goal-period="weekly">Hàng tuần</button>
+            <button class="seg-btn" data-goal-period="monthly">Hàng tháng</button>
+          </div>
+
+          <div id="goals-grid" class="goals-grid"></div>
+        </section>
+
+        <!-- ==================== VIEW 7: FOCUS MODE ==================== -->
+        <section class="view" id="view-focus" aria-label="Chế độ tập trung">
+          <div class="view-header">
+            <div>
+              <h2>⏳ Chế độ tập trung (Pomodoro)</h2>
+              <p class="muted-text">Không gian yên tĩnh giúp bạn bắt đầu từng phiên ngắn mà không bị áp lực</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-soft" id="btn-focus-zen">🪷 Góc tập trung tối giản</button>
+              <button class="btn btn-soft" id="btn-focus-sound">🔔 Âm báo: Bật</button>
+            </div>
+          </div>
+
+          <div class="focus-layout">
+            <div class="card focus-timer-card">
+              <div class="focus-mode-pills" id="focus-preset-pills">
+                <button class="preset-pill active" data-work="25" data-break="5">25p học · 5p nghỉ</button>
+                <button class="preset-pill" data-work="50" data-break="10">50p học · 10p nghỉ</button>
+                <button class="preset-pill" data-work="custom" data-break="custom">Tùy chỉnh</button>
+              </div>
+
+              <div class="focus-custom-inputs" id="focus-custom-inputs" style="display:none;">
+                <label>Học (phút): <input type="number" id="focus-custom-work" min="1" max="180" value="30" /></label>
+                <label>Nghỉ (phút): <input type="number" id="focus-custom-break" min="1" max="60" value="5" /></label>
+                <button class="btn btn-soft btn-sm" id="btn-apply-custom-focus">Áp dụng</button>
+              </div>
+
+              <div class="focus-phase-badge" id="focus-phase-badge">Phiên tập trung</div>
+
+              <div class="pomodoro-ring-wrap">
+                <svg class="pomodoro-svg" viewBox="0 0 220 220" aria-hidden="true">
+                  <circle class="ring-bg" cx="110" cy="110" r="96"></circle>
+                  <circle class="ring-progress" id="focus-ring-progress" cx="110" cy="110" r="96" stroke-dasharray="603.19" stroke-dashoffset="0"></circle>
+                </svg>
+                <div class="pomodoro-center">
+                  <div class="pomodoro-time" id="focus-time-display">25:00</div>
+                  <div class="pomodoro-task-label" id="focus-active-task-label">Chưa chọn nhiệm vụ</div>
+                </div>
+              </div>
+
+              <div class="focus-controls">
+                <button class="btn btn-primary btn-lg" id="btn-focus-start">▶ Bắt đầu</button>
+                <button class="btn btn-soft btn-lg" id="btn-focus-pause" style="display:none;">⏸ Tạm dừng</button>
+                <button class="btn btn-primary btn-lg" id="btn-focus-resume" style="display:none;">▶ Tiếp tục</button>
+                <button class="btn btn-soft" id="btn-focus-finish" title="Kết thúc và lưu thời gian đã tập trung">⏹ Kết thúc & Lưu</button>
+                <button class="btn btn-ghost" id="btn-focus-reset" title="Đặt lại đồng hồ">↺ Đặt lại</button>
+              </div>
+
+              <div id="focus-complete-prompt" class="focus-complete-prompt" style="display:none;"></div>
+            </div>
+
+            <div class="focus-side-col">
+              <div class="card">
+                <h3>🎯 Chọn nhiệm vụ đang làm</h3>
+                <p class="muted-text">Liên kết phiên Pomodoro để ghi nhận thời gian và đánh dấu hoàn thành ngay sau khi xong.</p>
+                <div class="form-group" style="margin-top: 12px;">
+                  <select id="focus-task-select"></select>
+                </div>
+                <div class="form-group">
+                  <label for="focus-custom-label">Hoặc nhập tên tự do</label>
+                  <input type="text" id="focus-custom-label" placeholder="Ví dụ: Đọc tài liệu môn CSDL..." />
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>📝 Phiên tập trung hôm nay</h3>
+                  <strong id="focus-today-total" class="pill pill-lavender">0 phút</strong>
+                </div>
+                <div id="focus-sessions-list" class="focus-sessions-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 8: HABIT TRACKER ==================== -->
+        <section class="view" id="view-habits" aria-label="Theo dõi thói quen">
+          <div class="view-header">
+            <div>
+              <h2>🌱 Theo dõi thói quen</h2>
+              <p class="muted-text">Duy trì nhẹ nhàng từng ngày — bỏ lỡ một ngày không phải là thất bại, hôm nay làm lại là tuyệt rồi</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-primary" id="btn-add-habit">＋ Thêm thói quen</button>
+            </div>
+          </div>
+
+          <div class="card habit-toolbar-card">
+            <div class="calendar-nav-controls">
+              <button class="icon-btn" id="btn-habit-prev" aria-label="Tuần trước">‹</button>
+              <button class="btn btn-soft btn-sm" id="btn-habit-today">Hiện tại</button>
+              <button class="icon-btn" id="btn-habit-next" aria-label="Tuần sau">›</button>
+              <h3 class="calendar-period-title" id="habit-period-title">Tuần này</h3>
+            </div>
+            <div class="segmented-control" id="habit-range-switcher">
+              <button class="seg-btn active" data-habit-range="7">7 ngày</button>
+              <button class="seg-btn" data-habit-range="14">14 ngày</button>
+            </div>
+          </div>
+
+          <div id="habit-encouragement" class="gentle-banner"></div>
+          <div class="card habit-grid-card">
+            <div class="habit-table-scroll" id="habit-tracker-table"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 9: REVIEW ==================== -->
+        <section class="view" id="view-review" aria-label="Tổng kết">
+          <div class="view-header">
+            <div>
+              <h2>📊 Tổng kết tuần & tháng</h2>
+              <p class="muted-text">Nhìn lại hành trình một cách khách quan và tích cực dựa trên dữ liệu thực tế của bạn</p>
+            </div>
+            <div class="header-actions">
+              <div class="segmented-control" id="review-mode-switcher">
+                <button class="seg-btn active" data-review-mode="week">Theo tuần</button>
+                <button class="seg-btn" data-review-mode="month">Theo tháng</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card review-nav-card">
+            <div class="calendar-nav-controls">
+              <button class="icon-btn" id="btn-review-prev" aria-label="Kỳ trước">‹</button>
+              <button class="btn btn-soft btn-sm" id="btn-review-current">Hiện tại</button>
+              <button class="icon-btn" id="btn-review-next" aria-label="Kỳ sau">›</button>
+              <h3 class="calendar-period-title" id="review-period-label">Tuần này</h3>
+            </div>
+          </div>
+
+          <div class="stats-grid" id="review-stats-grid"></div>
+
+          <div class="review-charts-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>📈 Thời gian hoạt động theo ngày</h3>
+                <span class="muted-text" id="review-bar-subtitle">Đơn vị: giờ</span>
+              </div>
+              <div id="review-bar-chart" class="chart-container"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>🍩 Phân bổ theo nhóm hoạt động</h3>
+                <span class="muted-text" id="review-top-cat-badge"></span>
+              </div>
+              <div id="review-donut-chart" class="donut-layout"></div>
+            </div>
+          </div>
+
+          <div class="review-bottom-grid">
+            <div class="card">
+              <h3>💬 Nhận xét tích cực từ dữ liệu thực tế</h3>
+              <ul id="review-insights-list" class="insights-list"></ul>
+            </div>
+            <div class="card">
+              <h3>⚖️ Ngày có lịch trình dày / quá tải</h3>
+              <div id="review-overload-days"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Điều hướng nhanh điện thoại">
+      <button class="bottom-nav-item active" data-view="dashboard">
+        <span class="bnav-icon">🏠</span>
+        <span>Tổng quan</span>
+      </button>
+      <button class="bottom-nav-item" data-view="calendar">
+        <span class="bnav-icon">📅</span>
+        <span>Lịch</span>
+      </button>
+      <button class="bottom-nav-fab" id="btn-mobile-quick-add" aria-label="Thêm nhanh công việc">＋</button>
+      <button class="bottom-nav-item" data-view="tasks">
+        <span class="bnav-icon">📝</span>
+        <span>Công việc</span>
+      </button>
+      <button class="bottom-nav-item" data-view="focus">
+        <span class="bnav-icon">⏳</span>
+        <span>Tập trung</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Quick Add Modal -->
+  <div class="modal-overlay" id="modal-quick-add" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-labelledby="quick-add-title">
+      <div class="modal-header">
+        <h3 id="quick-add-title">✨ Thêm nhanh công việc</h3>
+        <button class="icon-btn modal-close" data-close-modal="modal-quick-add">✕</button>
+      </div>
+      <form id="form-quick-add" class="modal-body">
+        <div class="form-group">
+          <label for="qa-title">Bạn muốn làm gì?</label>
+          <input type="text" id="qa-title" placeholder="Ví dụ: Học 20 từ vựng tiếng Anh..." required />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="qa-category">Nhóm hoạt động</label>
+            <select id="qa-category"></select>
+          </div>
+          <div class="form-group">
+            <label for="qa-duration">Thời lượng (phút)</label>
+            <input type="number" id="qa-duration" min="5" max="480" step="5" value="45" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="qa-date">Ngày thực hiện (không bắt buộc)</label>
+            <input type="date" id="qa-date" />
+          </div>
+          <div class="form-group">
+            <label for="qa-time">Giờ bắt đầu (không bắt buộc)</label>
+            <input type="time" id="qa-time" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-link" id="btn-switch-full-task">Nhập chi tiết hơn →</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-soft" data-close-modal="modal-quick-add">Hủy</button>
+            <button type="submit" class="btn btn-primary">Lưu nhanh</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Full Task Add / Edit Modal -->
+  <div class="modal-overlay" id="modal-task" aria-hidden="true">
+    <div class="modal modal-md" role="dialog" aria-labelledby="task-modal-title">
+      <div class="modal-header">
+        <h3 id="task-modal-title">📝 Thêm công việc mới</h3>
+        <button class="icon-btn modal-close" data-close-modal="modal-task">✕</button>
+      </div>
+      <form id="form-task" class="modal-body">
+        <input type="hidden" id="task-id" />
+        <div class="form-group">
+          <label for="task-title">Tên công việc *</label>
+          <input type="text" id="task-title" placeholder="Ví dụ: Ôn tập chương 4 CTDL&GT" required />
+        </div>
+        <div class="form-group">
+          <label for="task-desc">Mô tả / Ghi chú nhỏ</label>
+          <textarea id="task-desc" rows="2" placeholder="Ghi vài ý chính hoặc tài liệu cần xem..."></textarea>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="task-category">Nhóm hoạt động</label>
+            <select id="task-category"></select>
+          </div>
+          <div class="form-group">
+            <label for="task-priority">Mức độ ưu tiên</label>
+            <select id="task-priority">
+              <option value="high">Cao</option>
+              <option value="medium" selected>Trung bình</option>
+              <option value="low">Thấp</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="task-date">Ngày thực hiện</label>
+            <input type="date" id="task-date" />
+          </div>
+          <div class="form-group">
+            <label for="task-deadline">Hạn hoàn thành</label>
+            <input type="date" id="task-deadline" />
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="task-time">Giờ dự kiến</label>
+            <input type="time" id="task-time" />
+          </div>
+          <div class="form-group">
+            <label for="task-duration">Thời lượng (phút)</label>
+            <input type="number" id="task-duration" min="5" max="600" step="5" value="60" />
+          </div>
+          <div class="form-group">
+            <label for="task-status">Trạng thái</label>
+            <select id="task-status">
+              <option value="todo">Chưa làm</option>
+              <option value="in_progress">Đang làm</option>
+              <option value="done">Hoàn thành</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="task-repeat">Lặp lại</label>
+            <select id="task-repeat">
+              <option value="none">Không lặp lại</option>
+              <option value="daily">Hàng ngày</option>
+              <option value="weekly">Hàng tuần</option>
+              <option value="custom">Tùy chỉnh theo thứ</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="task-reminder">Nhắc nhở trước</label>
+            <select id="task-reminder">
+              <option value="0">Không nhắc</option>
+              <option value="5">5 phút trước</option>
+              <option value="10">10 phút trước</option>
+              <option value="15" selected>15 phút trước</option>
+              <option value="30">30 phút trước</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" id="task-custom-days-wrap" style="display:none;">
+          <label>Chọn các thứ lặp lại</label>
+          <div class="weekday-checkboxes" id="task-custom-days">
+            <label><input type="checkbox" value="1" /> T2</label>
+            <label><input type="checkbox" value="2" /> T3</label>
+            <label><input type="checkbox" value="3" /> T4</label>
+            <label><input type="checkbox" value="4" /> T5</label>
+            <label><input type="checkbox" value="5" /> T6</label>
+            <label><input type="checkbox" value="6" /> T7</label>
+            <label><input type="checkbox" value="0" /> CN</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger-soft" id="btn-delete-task-modal" style="display:none;">🗑️ Xóa</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-soft" data-close-modal="modal-task">Hủy</button>
+            <button type="submit" class="btn btn-primary">Lưu công việc</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Timetable Class Modal -->
+  <div class="modal-overlay" id="modal-class" aria-hidden="true">
+    <div class="modal modal-md" role="dialog" aria-labelledby="class-modal-title">
+      <div class="modal-header">
+        <h3 id="class-modal-title">🎓 Thêm môn học vào thời khóa biểu</h3>
+        <button class="icon-btn modal-close" data-close-modal="modal-class">✕</button>
+      </div>
+      <form id="form-class" class="modal-body">
+        <input type="hidden" id="class-id" />
+        <div class="form-group">
+          <label for="class-name">Tên môn học *</label>
+          <input type="text" id="class-name" placeholder="Ví dụ: Cấu trúc dữ liệu và giải thuật" required />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="class-day">Thứ trong tuần *</label>
+            <select id="class-day" required>
+              <option value="1">Thứ Hai</option>
+              <option value="2">Thứ Ba</option>
+              <option value="3">Thứ Tư</option>
+              <option value="4">Thứ Năm</option>
+              <option value="5">Thứ Sáu</option>
+              <option value="6">Thứ Bảy</option>
+              <option value="0">Chủ Nhật</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="class-room">Phòng học / Địa điểm</label>
+            <input type="text" id="class-room" placeholder="Ví dụ: Phòng C302 / Online" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="class-start">Giờ bắt đầu *</label>
+            <input type="time" id="class-start" value="07:00" required />
+          </div>
+          <div class="form-group">
+            <label for="class-end">Giờ kết thúc *</label>
+            <input type="time" id="class-end" value="09:30" required />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="class-start-date">Áp dụng từ ngày</label>
+            <input type="date" id="class-start-date" required />
+          </div>
+          <div class="form-group">
+            <label for="class-end-date">Đến ngày</label>
+            <input type="date" id="class-end-date" required />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="class-color">Màu hiển thị</label>
+            <select id="class-color">
+              <option value="#CBE6FA">Xanh Baby Blue</option>
+              <option value="#DDD4F8">Tím Lavender</option>
+              <option value="#F7C6D9">Hồng Pastel</option>
+              <option value="#C8EFE0">Xanh Mint</option>
+              <option value="#F6E6D3">Be ấm áp</option>
+            </select>
+          </div>
+          <div class="form-group" style="display:flex; align-items:flex-end;">
+            <label class="checkbox-row">
+              <input type="checkbox" id="class-weekly" checked />
+              <span>Lặp lại hàng tuần</span>
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger-soft" id="btn-delete-class-modal" style="display:none;">🗑️ Xóa môn</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-soft" data-close-modal="modal-class">Hủy</button>
+            <button type="submit" class="btn btn-primary">Lưu lịch học</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Free Time Block Modal -->
+  <div class="modal-overlay" id="modal-free-time" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-labelledby="free-time-title">
+      <div class="modal-header">
+        <h3 id="free-time-title">🍃 Đánh dấu Thời gian tự do</h3>
+        <button class="icon-btn modal-close" data-close-modal="modal-free-time">✕</button>
+      </div>
+      <form id="form-free-time" class="modal-body">
+        <input type="hidden" id="free-id" />
+        <p class="muted-text" style="margin-bottom: 12px;">Smart Planner sẽ luôn giữ nguyên khoảng thời gian này và không xếp công việc chen vào.</p>
+        <div class="form-group">
+          <label for="free-label">Tên khoảng thời gian *</label>
+          <input type="text" id="free-label" placeholder="Ví dụ: Ăn trưa, Đi cà phê, Thời gian nghỉ ngơi" required />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="free-start">Từ giờ *</label>
+            <input type="time" id="free-start" value="12:00" required />
+          </div>
+          <div class="form-group">
+            <label for="free-end">Đến giờ *</label>
+            <input type="time" id="free-end" value="13:00" required />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="free-repeat">Áp dụng</label>
+            <select id="free-repeat">
+              <option value="once">Chỉ một ngày</option>
+              <option value="daily">Hàng ngày</option>
+              <option value="weekly">Hàng tuần (cùng thứ)</option>
+            </select>
+          </div>
+          <div class="form-group" id="free-date-wrap">
+            <label for="free-date">Ngày</label>
+            <input type="date" id="free-date" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger-soft" id="btn-delete-free-modal" style="display:none;">🗑️ Xóa</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-soft" data-close-modal="modal-free-time">Hủy</button>
+            <button type="submit" class="btn btn-primary">Lưu khoảng rảnh</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Category Manager Modal -->
+  <div class="modal-overlay" id="modal-categories" aria-hidden="true">
+    <div class="modal modal-md" role="dialog" aria-labelledby="cat-modal-title">
+      <div class="modal-header">
+        <h3 id="cat-modal-title">🎨 Quản lý nhóm hoạt động</h3>
+        <button class="icon-btn modal-close" data-close-modal="modal-categories">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="categories-manage-list" class="cat-manage-list"></div>
+        <hr class="soft-divider" />
+        <h4 id="cat-form-heading">Thêm nhóm mới</h4>
+        <form id="form-category" class="cat-inline-form">
+          <input type="hidden" id="cat-edit-id" />
+          <input type="text" id="cat-icon" value="🌷" maxlength="4" style="width:60px; text-align:center;" aria-label="Biểu tượng" />
+          <input type="text" id="cat-name" placeholder="Tên nhóm (VD: Câu lạc bộ)" required />
+          <input type="color" id="cat-color" value="#F7C6D9" title="Chọn màu pastel" />
+          <label class="checkbox-inline" title="Tính vào thời gian học tập">
+            <input type="checkbox" id="cat-is-study" /> Học tập
+          </label>
+          <button type="submit" class="btn btn-primary btn-sm" id="btn-cat-submit">Lưu</button>
+          <button type="button" class="btn btn-soft btn-sm" id="btn-cat-cancel-edit" style="display:none;">Hủy</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Goal Add / Edit Modal -->
+  <div class="modal-overlay" id="modal-goal" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-labelledby="goal-modal-title">
+      <div class="modal-header">
+        <h3 id="goal-modal-title">🎯 Tạo mục tiêu mới</h3>
+        <button class="icon-btn modal-close" data-close-modal="modal-goal">✕</button>
+      </div>
+      <form id="form-goal" class="modal-body">
+        <input type="hidden" id="goal-id" />
+        <div class="form-group">
+          <label for="goal-title">Tên mục tiêu *</label>
+          <input type="text" id="goal-title" placeholder="Ví dụ: Học tiếng Anh 30 phút mỗi ngày" required />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="goal-category">Nhóm hoạt động</label>
+            <select id="goal-category"></select>
+          </div>
+          <div class="form-group">
+            <label for="goal-period">Chu kỳ</label>
+            <select id="goal-period">
+              <option value="daily">Hàng ngày</option>
+              <option value="weekly" selected>Hàng tuần</option>
+              <option value="monthly">Hàng tháng</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="goal-target">Mục tiêu *</label>
+            <input type="number" id="goal-target" min="1" max="10000" value="5" required />
+          </div>
+          <div class="form-group">
+            <label for="goal-unit">Đơn vị</label>
+            <select id="goal-unit">
+              <option value="buổi">buổi</option>
+              <option value="phút">phút</option>
+              <option value="giờ">giờ</option>
+              <option value="bài">bài</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="goal-current">Đã đạt</label>
+            <input type="number" id="goal-current" min="0" max="10000" value="0" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="goal-deadline">Thời hạn (tùy chọn)</label>
+            <input type="date" id="goal-deadline" />
+          </div>
+          <div class="form-group">
+            <label for="goal-status">Trạng thái</label>
+            <select id="goal-status">
+              <option value="active">Đang thực hiện</option>
+              <option value="completed">Đã hoàn thành</option>
+              <option value="paused">Tạm nghỉ nhẹ</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger-soft" id="btn-delete-goal-modal" style="display:none;">🗑️ Xóa</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-soft" data-close-modal="modal-goal">Hủy</button>
+            <button type="submit" class="btn btn-primary">Lưu mục tiêu</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 7. Habit Add / Edit Modal -->
+  <div class="modal-overlay" id="modal-habit" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-labelledby="habit-modal-title">
+      <div class="modal-header">
+        <h3 id="habit-modal-title">🌱 Thêm thói quen mới</h3>
+        <button class="icon-btn modal-close" data-close-modal="modal-habit">✕</button>
+      </div>
+      <form id="form-habit" class="modal-body">
+        <input type="hidden" id="habit-id" />
+        <div class="form-row-2">
+          <div class="form-group" style="flex: 0 0 80px;">
+            <label for="habit-icon">Biểu tượng</label>
+            <input type="text" id="habit-icon" value="🌿" maxlength="4" style="text-align:center;" />
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label for="habit-name">Tên thói quen *</label>
+            <input type="text" id="habit-name" placeholder="Ví dụ: Đọc sách 20 phút" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="habit-color">Màu đánh dấu</label>
+          <select id="habit-color">
+            <option value="#C8EFE0">Xanh Mint</option>
+            <option value="#F7C6D9">Hồng Pastel</option>
+            <option value="#DDD4F8">Tím Lavender</option>
+            <option value="#CBE6FA">Xanh Baby Blue</option>
+            <option value="#F6E6D3">Be nhẹ</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger-soft" id="btn-delete-habit-modal" style="display:none;">🗑️ Xóa</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-soft" data-close-modal="modal-habit">Hủy</button>
+            <button type="submit" class="btn btn-primary">Lưu thói quen</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 8. Reschedule Modal -->
+  <div class="modal-overlay" id="modal-reschedule" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-labelledby="reschedule-title">
+      <div class="modal-header">
+        <h3 id="reschedule-title">📅 Chuyển lịch linh hoạt</h3>
+        <button class="icon-btn modal-close" data-close-modal="modal-reschedule">✕</button>
+      </div>
+      <form id="form-reschedule" class="modal-body">
+        <input type="hidden" id="resched-task-id" />
+        <p class="muted-text" id="resched-task-name"></p>
+        <div class="quick-date-pills">
+          <button type="button" class="btn btn-soft btn-sm" data-resched-offset="0">Hôm nay</button>
+          <button type="button" class="btn btn-soft btn-sm" data-resched-offset="1">Ngày mai</button>
+          <button type="button" class="btn btn-soft btn-sm" data-resched-offset="2">Ngày kia</button>
+          <button type="button" class="btn btn-soft btn-sm" data-resched-offset="weekend">Cuối tuần</button>
+        </div>
+        <div class="form-row-2" style="margin-top:12px;">
+          <div class="form-group">
+            <label for="resched-date">Chọn ngày mới</label>
+            <input type="date" id="resched-date" required />
+          </div>
+          <div class="form-group">
+            <label for="resched-time">Giờ mới (tùy chọn)</label>
+            <input type="time" id="resched-time" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-soft" id="btn-resched-unschedule">Bỏ ngày (chưa lên lịch)</button>
+          <div class="modal-footer-right">
+            <button type="submit" class="btn btn-primary">Đổi lịch</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 9. Missed Tasks Modal -->
+  <div class="modal-overlay" id="modal-missed" aria-hidden="true">
+    <div class="modal modal-md" role="dialog" aria-labelledby="missed-modal-title">
+      <div class="modal-header">
+        <h3 id="missed-modal-title">🌷 Những việc chưa kịp làm hôm trước</h3>
+        <button class="icon-btn modal-close" data-close-modal="modal-missed">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted-text" style="margin-bottom: 14px;">Đừng áp lực nhé — ứng dụng không tự dồn việc vào hôm nay. Bạn hãy chọn cách xử lý nhẹ nhàng nhất cho từng việc:</p>
+        <div id="missed-tasks-list" class="missed-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. Data, Reminders & Laptop-Phone Sync Modal -->
+  <div class="modal-overlay" id="modal-data" aria-hidden="true">
+    <div class="modal modal-md" role="dialog" aria-labelledby="data-modal-title">
+      <div class="modal-header">
+        <h3 id="data-modal-title">☁️ Đồng bộ Laptop & Điện thoại · Dữ liệu</h3>
+        <button class="icon-btn modal-close" data-close-modal="modal-data">✕</button>
+      </div>
+      <div class="modal-body data-modal-body">
+        <!-- Personal Name & Notification Preferences -->
+        <div class="settings-section">
+          <h4>🔔 Cá nhân hóa & Nhắc nhở</h4>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="setting-user-name">Tên gọi thân mật</label>
+              <input type="text" id="setting-user-name" placeholder="Ví dụ: Linh, Minh, Bạn..." />
+            </div>
+            <div class="form-group" style="display:flex; align-items:flex-end;">
+              <button type="button" class="btn btn-soft btn-block" id="btn-request-notif">🔔 Bật thông báo trình duyệt</button>
+            </div>
+          </div>
+          <p class="small-hint" id="notif-status-text">Trạng thái thông báo: Đang kiểm tra...</p>
+        </div>
+
+        <hr class="soft-divider" />
+
+        <!-- Laptop <-> Phone Sync -->
+        <div class="settings-section">
+          <h4>📱 Đồng bộ nhanh giữa Laptop và Điện thoại</h4>
+          <p class="muted-text">Dữ liệu được lưu an toàn ngay trên trình duyệt của bạn. Để chuyển lịch giữa laptop và điện thoại chỉ trong 5 giây:</p>
+          <div class="sync-buttons-row">
+            <button type="button" class="btn btn-primary" id="btn-export-json">⬇️ Xuất file sao lưu (.json)</button>
+            <button type="button" class="btn btn-soft" id="btn-share-backup">📤 Gửi qua Zalo / AirDrop</button>
+            <label class="btn btn-soft file-btn">
+              ⬆️ Nhập file (.json)
+              <input type="file" id="input-import-json" accept=".json,application/json" hidden />
+            </label>
+          </div>
+
+          <div class="sync-code-box">
+            <label for="sync-code-textarea">Hoặc dùng <strong>Mã đồng bộ nhanh</strong> (Copy trên máy này → Dán vào máy kia):</label>
+            <textarea id="sync-code-textarea" rows="3" placeholder="Nhấn 'Tạo mã đồng bộ' để sao chép, hoặc dán mã từ thiết bị khác vào đây..."></textarea>
+            <div class="sync-code-actions">
+              <button type="button" class="btn btn-soft btn-sm" id="btn-copy-sync-code">📋 Tạo & Sao chép mã</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-apply-sync-code">📥 Khôi phục từ mã</button>
+            </div>
+          </div>
+        </div>
+
+        <hr class="soft-divider" />
+
+        <!-- Sample Data & Danger Zone -->
+        <div class="settings-section">
+          <h4>🗂️ Quản lý dữ liệu mẫu & Đặt lại</h4>
+          <div class="sync-buttons-row">
+            <button type="button" class="btn btn-soft" id="btn-restore-sample">🌸 Tải lại dữ liệu mẫu</button>
+            <button type="button" class="btn btn-danger-soft" id="btn-clear-all-data">🗑️ Xóa toàn bộ dữ liệu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. Onboarding & Mobile/Laptop Install Guide Modal -->
+  <div class="modal-overlay" id="modal-guide" aria-hidden="true">
+    <div class="modal modal-md" role="dialog" aria-labelledby="guide-modal-title">
+      <div class="modal-header">
+        <h3 id="guide-modal-title">✿ Chào mừng bạn đến với My Little Planner</h3>
+        <button class="icon-btn modal-close" data-close-modal="modal-guide">✕</button>
+      </div>
+      <div class="modal-body guide-body">
+        <p class="guide-intro">Đây là cuốn sổ kế hoạch nhẹ nhàng giúp bạn nhìn rõ ngày hôm nay, cân bằng giữa việc học, sở thích và nghỉ ngơi — không gây áp lực.</p>
+        <div class="guide-steps">
+          <div class="guide-step">
+            <span class="guide-num">1</span>
+            <div>
+              <strong>Nhập Thời khóa biểu cố định</strong>
+              <p>Thêm các môn học trên trường ở mục <em>Thời khóa biểu</em>. Lịch học tự động xuất hiện trên Calendar và không bao giờ bị ghi đè.</p>
+            </div>
+          </div>
+          <div class="guide-step">
+            <span class="guide-num">2</span>
+            <div>
+              <strong>Ghi nhanh việc muốn làm & dùng Gợi ý sắp xếp</strong>
+              <p>Khi có nhiều việc mà chưa biết xếp vào lúc nào, hãy vào <em>Gợi ý sắp xếp lịch ✨</em> — ứng dụng sẽ tự tìm khoảng trống hợp lý và chừa giờ nghỉ cho bạn.</p>
+            </div>
+          </div>
+          <div class="guide-step">
+            <span class="guide-num">3</span>
+            <div>
+              <strong>Dùng mượt trên cả Laptop & Điện thoại 📱💻</strong>
+              <p>Sau khi đưa thư mục lên đường link cá nhân miễn phí (Netlify Drop hoặc GitHub Pages), bạn mở link trên điện thoại rồi chọn <strong>Thêm vào Màn hình chính (Add to Home Screen)</strong> trên Safari (iPhone) hoặc Chrome (Android) để dùng y như app riêng!</p>
+            </div>
+          </div>
+        </div>
+        <div class="guide-sample-note">
+          💡 <strong>Gợi ý:</strong> Mình đã chuẩn bị sẵn một vài dữ liệu mẫu (lịch học, tự học, tiếng Anh, vẽ, đọc sách, giờ nghỉ) để bạn dùng thử ngay. Bạn có thể sửa hoặc xóa bất kỳ mục nào rất dễ dàng!
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-soft" id="btn-guide-clear-sample">Bắt đầu trang trắng</button>
+          <button type="button" class="btn btn-primary" id="btn-guide-start">Bắt đầu khám phá ✨</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12. Generic Confirmation Modal -->
+  <div class="modal-overlay" id="modal-confirm" aria-hidden="true">
+    <div class="modal modal-xs" role="dialog" aria-labelledby="confirm-title">
+      <div class="modal-header">
+        <h3 id="confirm-title">Xác nhận</h3>
+        <button class="icon-btn modal-close" data-close-modal="modal-confirm">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message">Bạn có chắc muốn thực hiện thao tác này?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-soft" id="btn-confirm-cancel">Hủy</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-ok">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
